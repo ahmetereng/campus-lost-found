@@ -24,6 +24,8 @@ TENANT_ID="$(az account show --query tenantId -o tsv)"
 ADMIN_OID="$(az ad signed-in-user show --query id -o tsv)"
 
 TFSTATE_RG="rg-lostfound-tfstate"
+# e.g. repo:ahmetereng@138934771/campus-lost-found@1491734422
+GITHUB_SUBJECT_IDS="$(gh api "repos/$GITHUB_REPO" --jq '"repo:\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"')"
 TFSTATE_SA="stlftf$(echo "$SUB_ID" | tr -d '-' | cut -c1-12)"
 TFSTATE_CONTAINER="tfstate"
 
@@ -59,8 +61,12 @@ if [[ "$STEPS" == *" azure "* ]]; then
         \"subject\": \"$2\", \"audiences\": [\"api://AzureADTokenExchange\"]}"
     fi
   }
-  add_fic "github-pull-request" "repo:${GITHUB_REPO}:pull_request"
-  add_fic "github-main"         "repo:${GITHUB_REPO}:ref:refs/heads/main"
+  # GitHub puts the repo in the OIDC subject either as "owner/repo" or, for newer
+  # repositories, with immutable IDs ("owner@id/repo@id"). Trust both forms.
+  add_fic "github-pull-request"     "repo:${GITHUB_REPO}:pull_request"
+  add_fic "github-main"             "repo:${GITHUB_REPO}:ref:refs/heads/main"
+  add_fic "github-pull-request-ids" "${GITHUB_SUBJECT_IDS}:pull_request"
+  add_fic "github-main-ids"         "${GITHUB_SUBJECT_IDS}:ref:refs/heads/main"
 
   # Owner on the subscription: Terraform creates role assignments (Key Vault, storage, Cosmos DB).
   az role assignment create --assignee-object-id "$CI_SP_OID" --assignee-principal-type ServicePrincipal \
@@ -97,7 +103,7 @@ if [[ "$STEPS" == *" aws "* ]]; then
 {"Version":"2012-10-17","Statement":[{"Effect":"Allow",
  "Principal":{"Federated":"${OIDC_ARN}"},"Action":"sts:AssumeRoleWithWebIdentity",
  "Condition":{"StringEquals":{"token.actions.githubusercontent.com:aud":"sts.amazonaws.com"},
-  "StringLike":{"token.actions.githubusercontent.com:sub":["repo:${GITHUB_REPO}:pull_request","repo:${GITHUB_REPO}:ref:refs/heads/main"]}}}]}
+  "StringLike":{"token.actions.githubusercontent.com:sub":["repo:${GITHUB_REPO}:pull_request","repo:${GITHUB_REPO}:ref:refs/heads/main","${GITHUB_SUBJECT_IDS}:pull_request","${GITHUB_SUBJECT_IDS}:ref:refs/heads/main"]}}}]}
 EOF
 )"
   if aws iam get-role --role-name "$AWS_ROLE_NAME" >/dev/null 2>&1; then
