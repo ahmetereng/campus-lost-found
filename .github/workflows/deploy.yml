@@ -23,9 +23,8 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: production
-      url: ${{ steps.tf.outputs.web_url }}
+    # No GitHub "environment" here: it would change the OIDC subject the clouds trust
+    # (repo:...:environment:production instead of repo:...:ref:refs/heads/main).
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
