@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/index.mjs --external:@aws-sdk/* --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/index.mjs --external:@aws-sdk/* --banner:js=\"import{createRequire as __lfCreateRequire}from'module';const require=__lfCreateRequire(import.meta.url);\" && node -e \"import('./dist/index.mjs').then(m=>{if(typeof m.handler!=='function')throw new Error('no handler')})\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

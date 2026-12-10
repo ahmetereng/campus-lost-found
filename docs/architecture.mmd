@@ -1,0 +1,45 @@
+flowchart LR
+  user([Student in browser])
+
+  subgraph GH[GitHub]
+    repo[(Repository)]
+    actions[GitHub Actions<br/>PR: checks + terraform plan<br/>main: apply + deploy]
+  end
+
+  subgraph AZ[Microsoft Azure]
+    entra[Microsoft Entra ID<br/>app registration]
+    swa[Static Web Apps<br/>React front end]
+    func[Azure Functions<br/>Flex Consumption API]
+    cosmos[(Cosmos DB<br/>free tier)]
+    kv[Key Vault]
+    state[(Storage account<br/>Terraform state)]
+  end
+
+  subgraph AWS[Amazon Web Services]
+    s3[(S3 bucket<br/>private photos)]
+    lambda[Lambda<br/>thumbnail generator]
+    ssm[SSM Parameter Store]
+  end
+
+  ga[Google Analytics 4]
+
+  user -- "1 sign in" --> entra
+  user -- "loads app" --> swa
+  user -- "2 API calls + Bearer token" --> func
+  user -. "3 PUT/GET photo<br/>presigned URL" .-> s3
+  user -. "custom events" .-> ga
+
+  func -- "validates token (JWKS)" --> entra
+  func -- "managed identity" --> cosmos
+  func -- "Key Vault references" --> kv
+  func -- "signs presigned URLs" --> s3
+
+  s3 -- "4 ObjectCreated event" --> lambda
+  lambda -- "reads secret" --> ssm
+  lambda -- "writes thumbnail" --> s3
+  lambda == "5 callback (shared secret)" ==> func
+
+  actions -- "OIDC" --> AZ
+  actions -- "OIDC" --> AWS
+  actions --- state
+  repo --> actions

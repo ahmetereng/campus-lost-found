@@ -260,14 +260,15 @@ resource "azurerm_function_app_flex_consumption" "api" {
   }
 
   site_config {
+    application_insights_connection_string = azurerm_application_insights.api.connection_string
+
     cors {
       allowed_origins = local.allowed_cors
     }
   }
 
   app_settings = {
-    AzureWebJobsStorage__accountName      = azurerm_storage_account.func.name
-    APPLICATIONINSIGHTS_CONNECTION_STRING = azurerm_application_insights.api.connection_string
+    AzureWebJobsStorage__accountName = azurerm_storage_account.func.name
 
     ENTRA_TENANT_ID  = var.azure_tenant_id
     ENTRA_CLIENT_ID  = azuread_application.web.client_id

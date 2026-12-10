@@ -67,9 +67,14 @@ function Board() {
   }, [filter]);
 
   useEffect(() => {
-    setItems(null);
     void load();
   }, [load]);
+
+  function changeFilter(next: Filter) {
+    if (next === filter) return;
+    setItems(null);
+    setFilter(next);
+  }
 
   // While a thumbnail is being made on AWS, refresh every few seconds.
   const processing = items?.some((i) => i.status === "processing") ?? false;
@@ -97,7 +102,7 @@ function Board() {
       <div className="toolbar">
         <nav className="tabs" aria-label="Filter items">
           {TABS.map((t) => (
-            <button key={t.value} className={filter === t.value ? "tab active" : "tab"} onClick={() => setFilter(t.value)}>
+            <button key={t.value} className={filter === t.value ? "tab active" : "tab"} onClick={() => changeFilter(t.value)}>
               {t.label}
             </button>
           ))}
@@ -126,7 +131,7 @@ function Board() {
           onClose={() => setShowForm(false)}
           onCreated={() => {
             setShowForm(false);
-            if (filter === "returned") setFilter("open");
+            if (filter === "returned") changeFilter("open");
             else void load();
           }}
         />

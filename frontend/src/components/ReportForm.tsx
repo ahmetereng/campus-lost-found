@@ -19,19 +19,16 @@ export function ReportForm({ onClose, onCreated }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!photo) return setPreview(null);
-    const url = URL.createObjectURL(photo);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [photo]);
+  // Release the preview object URL when it changes or the form closes.
+  useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
 
   function pickPhoto(file: File | undefined) {
     setError(null);
-    if (!file) return setPhoto(null);
+    if (!file) return;
     if (!["image/jpeg", "image/png"].includes(file.type)) return setError("Please choose a JPEG or PNG photo.");
     if (file.size > MAX_BYTES) return setError("The photo must be smaller than 10 MB.");
     setPhoto(file);
+    setPreview(URL.createObjectURL(file));
   }
 
   async function submit(e: FormEvent) {
