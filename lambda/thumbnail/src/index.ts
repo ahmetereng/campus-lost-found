@@ -1,4 +1,4 @@
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, NoSuchKey, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { GetParameterCommand, SSMClient } from "@aws-sdk/client-ssm";
 import type { S3Event } from "aws-lambda";
 import { Jimp } from "jimp";
@@ -44,8 +44,17 @@ export const handler = async (event: S3Event): Promise<void> => {
     }
 
     const started = Date.now();
-    const original = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: ref.key }));
-    const bytes = await original.Body!.transformToByteArray();
+    let bytes: Uint8Array;
+    try {
+      const original = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: ref.key }));
+      bytes = await original.Body!.transformToByteArray();
+    } catch (err) {
+      if (err instanceof NoSuchKey) {
+        console.warn("Upload was deleted before processing", ref.key);
+        continue;
+      }
+      throw err;
+    }
 
     const image = await Jimp.read(Buffer.from(bytes));
     image.scaleToFit({ w: THUMB_SIZE, h: THUMB_SIZE });

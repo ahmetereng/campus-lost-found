@@ -81,7 +81,7 @@ The two clouds talk to each other in both directions: Azure signs S3 URLs with a
 | Secrets | Azure + AWS | Key Vault (RBAC) + SSM Parameter Store (SecureString) | Each side keeps the secrets it needs; the app reads them through platform identity, never from code or plain settings. |
 | Object storage | AWS | S3, private bucket | Cheap, presigned URLs let the browser upload directly without passing large files through the API. |
 | Serverless (event) | AWS | Lambda (arm64), triggered by S3 `ObjectCreated` | Classic event-driven pattern; image processing never blocks the user's request. |
-| Analytics | Google | GA4 with custom events `upload_item` and `mark_returned` | Required by the assignment. |
+| Analytics | Google | GA4 (`G-RW6KVZKSE1`) with custom events `upload_item` (category, file type, size) and `mark_returned` | Required by the assignment. The measurement ID is public and injected at build time from the `GA_MEASUREMENT_ID` repository variable. |
 | Infrastructure as code | both | Terraform, remote state in Azure Blob Storage | One root module with one file per cloud (`infra/azure.tf`, `infra/aws.tf`) so cross-cloud values (bucket name, API URL, IAM key into Key Vault) are wired directly. |
 | CI/CD | GitHub | GitHub Actions with OIDC to Azure and AWS | No cloud credentials stored in GitHub at all. |
 

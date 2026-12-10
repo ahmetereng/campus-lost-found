@@ -17,6 +17,11 @@ resource "azurerm_static_web_app" "web" {
   sku_tier            = "Free"
   sku_size            = "Free"
   tags                = local.tags
+
+  # The deploy action records the source repository on the site; that is not drift.
+  lifecycle {
+    ignore_changes = [repository_url, repository_branch]
+  }
 }
 
 locals {

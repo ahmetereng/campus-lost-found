@@ -125,6 +125,12 @@ resource "aws_iam_role_policy" "thumbnail" {
         Resource = "${aws_s3_bucket.photos.arn}/thumbnails/*"
       },
       {
+        Effect    = "Allow"
+        Action    = ["s3:ListBucket"]
+        Resource  = aws_s3_bucket.photos.arn
+        Condition = { StringLike = { "s3:prefix" = ["uploads/*"] } }
+      },
+      {
         Effect   = "Allow"
         Action   = ["ssm:GetParameter"]
         Resource = aws_ssm_parameter.callback.arn
