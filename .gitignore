@@ -28,3 +28,6 @@ local.settings.json
 .vscode/
 .idea/
 infra/.build/
+
+# local notes
+VIDEO-GUIDE.md
