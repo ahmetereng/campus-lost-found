@@ -146,6 +146,7 @@ resource "aws_cloudwatch_log_group" "thumbnail" {
 
 resource "aws_lambda_function" "thumbnail" {
   function_name    = "${local.name}-thumbnail"
+  description      = "Makes a thumbnail for each photo uploaded to S3 and notifies the Azure API"
   role             = aws_iam_role.thumbnail.arn
   runtime          = "nodejs22.x"
   architectures    = ["arm64"]
