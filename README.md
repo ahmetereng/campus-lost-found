@@ -6,7 +6,7 @@ The features are deliberately modest. The point of the project is the cloud arch
 
 | | |
 |---|---|
-| **Live app** | https://mango-stone-0cd48550f.4.azurestaticapps.net |
+| **Live app** | Removed with `terraform destroy` after the demo recording, as the assignment asks. It ran at https://mango-stone-0cd48550f.4.azurestaticapps.net (see the video). |
 | **Demo video** | https://youtu.be/izodM9GRmgo (4:49) |
 | **Author** | Ahmet Eren (solo project) |
 
@@ -207,7 +207,11 @@ Solo project: Ahmet Eren did the design, code, infrastructure, pipeline, documen
 
 ## Teardown
 
+The environment was destroyed on 11 December 2026, after the recording:
+
 ```bash
 cd infra && terraform destroy
 ```
+
+The Deploy workflow is disabled in GitHub Actions, so a merge to `main` does not recreate it. To bring the environment back, enable the workflow (or run `terraform apply` locally) and deploy again.
 Then remove the bootstrap resources (`az group delete -n rg-lostfound-tfstate`, the `lostfound-github-actions` Entra app and AWS role/OIDC provider) if the project is finished.
