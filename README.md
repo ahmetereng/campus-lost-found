@@ -182,13 +182,17 @@ Month-to-date spend for December 2026, read from the two `term-project-5usd` bud
 | Provider | Source | Actual spend | Budget |
 |---|---|---|---|
 | Azure | Cost analysis of resource group `rg-lostfound` | **< $0.01** (Key Vault operations, storage) | $5.00 |
-| AWS | Budgets `term-project-5usd` | **$0.00** | $5.00 |
+| AWS | Cost Explorer (1 June – 11 December 2026) and Budgets `term-project-5usd` | **$0.00** | $5.00 |
 
 Everything used stays inside free tiers or scales to zero, which matches the estimate above. Both providers report usage with a delay of up to 24 hours.
 
 **Azure Cost Management, resource group `rg-lostfound`, December 2026:**
 
 ![Azure cost analysis for rg-lostfound: actual cost under $0.01](docs/cost-azure.png)
+
+**AWS Cost Explorer, 1 June – 11 December 2026:**
+
+![AWS Cost Explorer: total cost $0.00](docs/cost-aws.png)
 
 ## What I would improve
 
