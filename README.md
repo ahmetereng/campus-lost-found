@@ -7,7 +7,7 @@ The features are deliberately modest. The point of the project is the cloud arch
 | | |
 |---|---|
 | **Live app** | https://mango-stone-0cd48550f.4.azurestaticapps.net |
-| **Demo video** | _link added after recording_ |
+| **Demo video** | https://youtu.be/izodM9GRmgo (4:49) |
 | **Author** | Ahmet Eren (solo project) |
 
 ## Architecture
@@ -176,7 +176,15 @@ Normally done by the **Deploy** workflow on every merge to `main`: it runs `terr
 No always-on resources (no VMs, NAT gateways or Kubernetes). The environment is removed with `terraform destroy` after the recording.
 
 ### Actual cost
-_Screenshots of Azure Cost Management and AWS Billing are added in `docs/` after the demo._
+
+Month-to-date spend for December 2026, read from the two `term-project-5usd` budgets on 11 December 2026 (the day after the stack was created):
+
+| Provider | Source | Actual spend | Budget |
+|---|---|---|---|
+| Azure | Cost Management budget `term-project-5usd`, resource group `rg-lostfound` cost analysis | **$0.00** | $5.00 |
+| AWS | Budgets `term-project-5usd`, Cost Explorer | **$0.00** | $5.00 |
+
+Everything used stays inside free tiers or scales to zero, which matches the estimate above. Both providers report usage with a delay of up to 24 hours.
 
 ## What I would improve
 
