@@ -251,6 +251,11 @@ resource "azurerm_function_app_flex_consumption" "api" {
   service_plan_id     = azurerm_service_plan.api.id
   tags                = local.tags
 
+  # The portal adds this tag when the Application Insights blade is opened; it is not drift.
+  lifecycle {
+    ignore_changes = [tags["hidden-link: /app-insights-resource-id"]]
+  }
+
   storage_container_type      = "blobContainer"
   storage_container_endpoint  = "${azurerm_storage_account.func.primary_blob_endpoint}${azurerm_storage_container.func_deploy.name}"
   storage_authentication_type = "SystemAssignedIdentity"
